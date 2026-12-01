@@ -8,7 +8,7 @@ public static class ProjectInfo
     /// <summary>
     /// Gets the current version of the CS2MenuManager.
     /// </summary>
-    public const string Version = "v45";
+    public const string Version = "v46";
 
     /// <summary>
     /// Gets the author of the CS2MenuManager.
