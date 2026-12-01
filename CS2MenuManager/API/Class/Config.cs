@@ -162,13 +162,43 @@ internal static class ConfigManager
         if (!model.TryGetValue("Buttons", out object buttonsObj) || buttonsObj is not TomlTable buttons)
             return;
 
-        Config.Buttons.ScrollUp = buttons.GetValueOrDefault("ScrollUp", Config.Buttons.ScrollUp);
-        Config.Buttons.ScrollDown = buttons.GetValueOrDefault("ScrollDown", Config.Buttons.ScrollDown);
-        Config.Buttons.Select = buttons.GetValueOrDefault("Select", Config.Buttons.Select);
-        Config.Buttons.Prev = buttons.GetValueOrDefault("Prev", Config.Buttons.Prev);
-        Config.Buttons.Exit = buttons.GetValueOrDefault("Exit", Config.Buttons.Exit);
-        Config.Buttons.PageUp = buttons.GetValueOrDefault("PageUp", Config.Buttons.PageUp);
-        Config.Buttons.PageDown = buttons.GetValueOrDefault("PageDown", Config.Buttons.PageDown);
+        Config.Buttons.ScrollUp = ReadButton(buttons, "ScrollUp", Config.Buttons.ScrollUp);
+        Config.Buttons.ScrollDown = ReadButton(buttons, "ScrollDown", Config.Buttons.ScrollDown);
+        Config.Buttons.Select = ReadButton(buttons, "Select", Config.Buttons.Select);
+        Config.Buttons.Prev = ReadButton(buttons, "Prev", Config.Buttons.Prev);
+        Config.Buttons.Exit = ReadButton(buttons, "Exit", Config.Buttons.Exit);
+        Config.Buttons.PageUp = ReadButton(buttons, "PageUp", Config.Buttons.PageUp);
+        Config.Buttons.PageDown = ReadButton(buttons, "PageDown", Config.Buttons.PageDown);
+    }
+
+    // Only names in Buttons.ButtonMapping are game buttons the server can see. Any other name
+    // (e.g. "T") is kept as the label shown in the menu footer, but the server cannot detect
+    // that key: each player has to bind it to the matching css_menu_* command.
+    private static string ReadButton(TomlTable buttons, string name, string fallback)
+    {
+        string value = buttons.GetValueOrDefault(name, fallback);
+        if (string.IsNullOrWhiteSpace(value))
+            return fallback;
+
+        if (!Buttons.ButtonMapping.ContainsKey(value))
+        {
+            string command = name switch
+            {
+                "ScrollUp" => "css_menu_up",
+                "ScrollDown" => "css_menu_down",
+                "Select" => "css_menu_select",
+                "Prev" => "css_menu_back",
+                "Exit" => "css_menu_exit",
+                "PageUp" => "css_menu_pageup",
+                _ => "css_menu_pagedown"
+            };
+
+            Console.WriteLine($"[CS2MenuManager] config.toml [Buttons] {name} = \"{value}\" is not a game button the server can detect. " +
+                              $"It only works for players who run: bind {value.ToLowerInvariant()} {command}. " +
+                              $"Directly supported: {string.Join(", ", Buttons.ButtonMapping.Keys)}");
+        }
+
+        return value;
     }
 
     private static void LoadSoundConfig(TomlTable model)

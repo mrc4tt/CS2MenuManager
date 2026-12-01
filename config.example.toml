@@ -12,6 +12,14 @@ DefaultMenuType = "WasdMenu"
 # Default: true
 ForceConfigSettings = true
 
+# Game buttons the server can detect directly (names are case-insensitive):
+# W, A, S, D, E, R, F, Shift, Space, Tab, Duck, Attack, Attack2, Attack3, Walk, Run, Zoom,
+# Left, Right, Alt1, Alt2, Cancel. Prev and Exit may share one key.
+#
+# Any other key (e.g. "T") is only shown as the label in the menu; the server cannot see it.
+# Each player must bind it in their own console, for example:  bind t css_menu_exit
+# Commands (always available, whatever is set here): css_menu_up, css_menu_down,
+# css_menu_select, css_menu_back, css_menu_exit, css_menu_pageup, css_menu_pagedown
 [Buttons]
 ScrollUp = "W"
 ScrollDown = "S"
