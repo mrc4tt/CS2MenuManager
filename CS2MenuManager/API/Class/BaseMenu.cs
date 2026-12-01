@@ -72,6 +72,36 @@ public abstract partial class BaseMenu(string title, BasePlugin plugin) : IMenu
     }
 
     /// <summary>
+    /// Adds an on/off item. The value is kept per player.
+    /// </summary>
+    public virtual ToggleOption AddToggle(string display, bool defaultValue = false, Action<CCSPlayerController, bool>? onChange = null)
+    {
+        ToggleOption option = new(display, defaultValue, onChange);
+        ItemOptions.Add(option);
+        return option;
+    }
+
+    /// <summary>
+    /// Adds a numeric item that moves between <paramref name="min"/> and <paramref name="max"/>. The value is kept per player.
+    /// </summary>
+    public virtual SliderOption AddSlider(string display, float min, float max, float defaultValue, float step = 1, Action<CCSPlayerController, float>? onChange = null)
+    {
+        SliderOption option = new(display, min, max, defaultValue, step, onChange);
+        ItemOptions.Add(option);
+        return option;
+    }
+
+    /// <summary>
+    /// Adds an item that picks one entry from <paramref name="choices"/>. The value is kept per player.
+    /// </summary>
+    public virtual ChoiceOption AddChoice(string display, IEnumerable<string> choices, string? defaultChoice = null, Action<CCSPlayerController, string>? onChange = null)
+    {
+        ChoiceOption option = new(display, choices, defaultChoice, onChange);
+        ItemOptions.Add(option);
+        return option;
+    }
+
+    /// <summary>
     /// Displays the menu to a specific player for a specified duration.
     /// </summary>
     /// <param name="player">The player to whom the menu is displayed.</param>

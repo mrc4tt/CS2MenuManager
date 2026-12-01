@@ -62,9 +62,9 @@ public class ChatMenuInstance(CCSPlayerController player, ChatMenu menu) : BaseM
             Player.PrintToChat(option.DisableOption switch
             {
                 DisableOption.None or DisableOption.DisableShowNumber =>
-                    $" {color} !{keyOffset} {ChatColors.Default}{option.Text}",
+                    $" {color} !{keyOffset} {ChatColors.Default}{option.GetText(Player, false)}",
                 DisableOption.DisableHideNumber =>
-                    $" {color}{option.Text}",
+                    $" {color}{option.GetText(Player, false)}",
                 _ => string.Empty
             });
 

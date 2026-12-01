@@ -119,7 +119,7 @@ public class CenterHtmlMenuInstance : BaseMenuInstance
         {
             ItemOption option = centerHtmlMenu.ItemOptions[i];
             string color = option.DisableOption == DisableOption.None ? centerHtmlMenu.CenterHtmlMenu_EnabledColor : centerHtmlMenu.CenterHtmlMenu_DisabledColor;
-            string text = option.Text.TruncateHtml(centerHtmlMenu.CenterHtmlMenu_MaxOptionLength);
+            string text = option.GetText(Player, true).TruncateHtml(centerHtmlMenu.CenterHtmlMenu_MaxOptionLength);
 
             builder.Append(option.DisableOption switch
             {

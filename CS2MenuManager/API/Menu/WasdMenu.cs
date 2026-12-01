@@ -127,6 +127,25 @@ public class WasdMenuInstance : BaseMenuInstance
         }
     }
 
+    /// <summary>
+    /// Lets a value item (toggle, slider, choice) under the cursor take the page keys.
+    /// Returns false for ordinary items, so the keys change page as before.
+    /// </summary>
+    private bool AdjustCurrentItem(int direction)
+    {
+        if (CurrentChoiceIndex < 0 || CurrentChoiceIndex >= Menu.ItemOptions.Count)
+            return false;
+
+        if (!Menu.ItemOptions[CurrentChoiceIndex].Adjust(Player, direction))
+            return false;
+
+        Display();
+        if (!string.IsNullOrEmpty(Config.Sound.Select))
+            Player.ExecuteClientCommand($"play {Config.Sound.Select}");
+
+        return true;
+    }
+
     private void AddButton(string key, Func<bool> action)
     {
         if (ButtonMapping.TryGetValue(key ?? string.Empty, out PlayerButtons mappedBtn))
@@ -164,7 +183,8 @@ public class WasdMenuInstance : BaseMenuInstance
         {
             ItemOption option = Menu.ItemOptions[i];
             string bar = ScrollbarPrefix(i - CurrentOffset, visibleCount, wasdMenu);
-            string text = pad ? CenterPad(option.Text, fixedWidth) : option.Text;
+            string itemText = option.GetText(Player, true);
+            string text = pad ? CenterPad(itemText, fixedWidth) : itemText;
 
             if (i == CurrentChoiceIndex)
             {
@@ -461,6 +481,8 @@ public class WasdMenuInstance : BaseMenuInstance
     /// </summary>
     public void PageDown()
     {
+        if (AdjustCurrentItem(1)) return;
+
         int nextOffset = CurrentOffset + MenuItemsPerPage;
         if (nextOffset >= Menu.ItemOptions.Count) return;
 
@@ -480,6 +502,8 @@ public class WasdMenuInstance : BaseMenuInstance
     /// </summary>
     public void PageUp()
     {
+        if (AdjustCurrentItem(-1)) return;
+
         if (CurrentOffset <= 0 || PrevPageOffsets.Count == 0) return;
 
         CurrentOffset = PrevPageOffsets.Pop();

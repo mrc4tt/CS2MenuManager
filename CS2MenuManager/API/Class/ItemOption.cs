@@ -30,4 +30,18 @@ public class ItemOption(string display, DisableOption option, Action<CCSPlayerCo
     /// Gets or sets the action to perform when the item is selected.
     /// </summary>
     public Action<CCSPlayerController, ItemOption>? OnSelect { get; set; } = onSelect;
+
+    /// <summary>
+    /// Gets the text a menu shows for this item to a given player.
+    /// </summary>
+    /// <param name="player">The player the menu is drawn for.</param>
+    /// <param name="rich">True for menus drawn on screen (center HTML, WASD); false for chat and console.</param>
+    public virtual string GetText(CCSPlayerController player, bool rich) => Text;
+
+    /// <summary>
+    /// Changes the item's value one step down (<paramref name="direction"/> below zero) or up.
+    /// WASD menus call this for the page keys while the item is highlighted.
+    /// </summary>
+    /// <returns>True when the item consumed the key; false to let the menu change page instead.</returns>
+    public virtual bool Adjust(CCSPlayerController player, int direction) => false;
 }

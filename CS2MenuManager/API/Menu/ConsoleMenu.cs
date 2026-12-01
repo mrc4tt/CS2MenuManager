@@ -62,11 +62,11 @@ public class ConsoleMenuInstance(CCSPlayerController player, IMenu menu) : BaseM
             builder.AppendLine(option.DisableOption switch
             {
                 DisableOption.None =>
-                    $"css_{keyOffset} {option.Text}",
+                    $"css_{keyOffset} {option.GetText(Player, false)}",
                 DisableOption.DisableShowNumber =>
-                    $"css_{keyOffset} {option.Text} [{Player.Localizer("Disabled")}]",
+                    $"css_{keyOffset} {option.GetText(Player, false)} [{Player.Localizer("Disabled")}]",
                 DisableOption.DisableHideNumber =>
-                    $"{option.Text}",
+                    $"{option.GetText(Player, false)}",
                 _ => string.Empty
             });
 
