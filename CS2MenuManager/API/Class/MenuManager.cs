@@ -39,6 +39,7 @@ public static class MenuManager
     private sealed class PluginHooks
     {
         public bool KeyCommandsRegistered;
+        public bool WasdCommandsRegistered;
     }
 
     /// <summary>
@@ -99,6 +100,31 @@ public static class MenuManager
         {
             int key = i;
             plugin.AddCommand($"css_{i}", "CS2MenuManager menu key", (player, _) => OnKeyCommand(plugin, player, key));
+        }
+    }
+
+    /// <summary>
+    /// Console commands that drive a WASD menu, registered once per plugin. The server only
+    /// ever sees game button bits, never raw keyboard keys, so this is how a player uses any
+    /// other key: <c>bind t css_menu_exit</c>.
+    /// </summary>
+    internal static readonly string[] WasdCommandActions = ["up", "down", "select", "back", "exit", "pageup", "pagedown"];
+
+    private static void EnsureWasdCommands(BasePlugin plugin, PluginHooks hooks)
+    {
+        if (hooks.WasdCommandsRegistered)
+            return;
+
+        hooks.WasdCommandsRegistered = true;
+
+        foreach (string action in WasdCommandActions)
+        {
+            plugin.AddCommand($"css_menu_{action}", "CS2MenuManager WASD menu action (bind a key to it)", (player, _) =>
+            {
+                // Same ownership rule as css_N: every plugin registers these, only the owner acts.
+                if (player != null && GetActiveMenu(player) is WasdMenuInstance instance && instance.Menu.Plugin == plugin)
+                    instance.OnMenuCommand(action);
+            });
         }
     }
 
@@ -311,6 +337,8 @@ public static class MenuManager
 
                 if (baseMenuInstance.UsesKeyCommands)
                     EnsureKeyCommands(menu.Plugin, hooks);
+                else
+                    EnsureWasdCommands(menu.Plugin, hooks);
 
                 if (firstItem.HasValue)
                 {

@@ -43,7 +43,10 @@ public class WasdMenu(string title, BasePlugin plugin) : BaseMenu(title, plugin)
 /// </summary>
 public class WasdMenuInstance : BaseMenuInstance
 {
-    private readonly Dictionary<string, Action> Buttons = [];
+    // Edge-triggered actions. A list (not a dictionary) so two actions may share one key
+    // without the constructor throwing; each handler returns false when it did not apply,
+    // letting the next action bound to the same key run.
+    private readonly List<(PlayerButtons Button, Func<bool> Action)> Buttons = [];
 
     /// <summary>
     /// Gets the number of items displayed per page.
@@ -85,19 +88,49 @@ public class WasdMenuInstance : BaseMenuInstance
 
         // Scroll keys are handled separately (press + hold-to-repeat); only the
         // non-repeating actions live in this edge-triggered dictionary.
-        Buttons = new Dictionary<string, Action>()
+        AddButton(wasdMenu.WasdMenu_SelectKey, () => { Choose(); return true; });
+        AddButton(wasdMenu.WasdMenu_PrevKey, () =>
         {
-            { wasdMenu.WasdMenu_SelectKey, Choose },
-            { wasdMenu.WasdMenu_PrevKey, PrevSubMenu },
-            { wasdMenu.WasdMenu_PageUpKey, PageUp },
-            { wasdMenu.WasdMenu_PageDownKey, PageDown },
-            { wasdMenu.WasdMenu_ExitKey, () => { if (Menu.ExitButton) Close(true); } }
-        };
+            if (Menu.PrevMenu == null) return false;
+            PrevSubMenu();
+            return true;
+        });
+        AddButton(wasdMenu.WasdMenu_PageUpKey, () => { PageUp(); return true; });
+        AddButton(wasdMenu.WasdMenu_PageDownKey, () => { PageDown(); return true; });
+        AddButton(wasdMenu.WasdMenu_ExitKey, () =>
+        {
+            if (!Menu.ExitButton) return false;
+            Close(true);
+            return true;
+        });
 
         Player.SaveSpeed(ref OldVelocityModifier);
         
         // Restore previously saved menu state (if exists)
         RestoreMenuState();
+    }
+
+    /// <summary>
+    /// Runs a menu action from a <c>css_menu_*</c> console command.
+    /// </summary>
+    internal void OnMenuCommand(string action)
+    {
+        switch (action)
+        {
+            case "up": ScrollUp(); break;
+            case "down": ScrollDown(); break;
+            case "select": Choose(); break;
+            case "back": if (Menu.PrevMenu != null) PrevSubMenu(); break;
+            case "exit": if (Menu.ExitButton) Close(true); break;
+            case "pageup": PageUp(); break;
+            case "pagedown": PageDown(); break;
+        }
+    }
+
+    private void AddButton(string key, Func<bool> action)
+    {
+        if (ButtonMapping.TryGetValue(key ?? string.Empty, out PlayerButtons mappedBtn))
+            Buttons.Add((mappedBtn, action));
     }
 
     /// <summary>
@@ -268,16 +301,13 @@ public class WasdMenuInstance : BaseMenuInstance
 
         PlayerButtons button = Player.Buttons;
 
-        foreach (KeyValuePair<string, Action> kvp in Buttons)
+        foreach ((PlayerButtons mappedBtn, Func<bool> action) in Buttons)
         {
-            if (!ButtonMapping.TryGetValue(kvp.Key, out PlayerButtons mappedBtn))
-                continue;
-
             if ((button & mappedBtn) != 0 || (OldButton & mappedBtn) == 0)
                 continue;
 
-            kvp.Value.Invoke();
-            break;
+            if (action())
+                break;
         }
 
         HandleScrollKeys(button);
