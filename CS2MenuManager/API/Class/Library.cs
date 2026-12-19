@@ -50,8 +50,33 @@ internal static partial class Library
         string shortName = cultureInfo.TwoLetterISOLanguageName.ToLower();
         return Config.Lang.TryGetValue(shortName, out lang) && lang.TryGetValue(key, out text)
             ? SafeFormat(text, args)
-            : Config.Lang.TryGetValue("en", out lang) && lang.TryGetValue(key, out text) ? SafeFormat(text, args) : key;
+            : Config.Lang.TryGetValue("en", out lang) && lang.TryGetValue(key, out text) ? SafeFormat(text, args)
+            : BuiltInTexts.TryGetValue(key, out text) ? SafeFormat(text, args) : key;
     }
+
+    /// <summary>
+    /// English texts used when config.toml has no entry for a key. A config.toml written for an
+    /// older version lacks the keys added since (e.g. PageKey), and the menu would otherwise show
+    /// the bare key name. Keep in step with [Lang.en] in config.example.toml.
+    /// </summary>
+    private static readonly Dictionary<string, string> BuiltInTexts = new()
+    {
+        ["Prev"] = "Prev",
+        ["Next"] = "Next",
+        ["Exit"] = "Exit",
+        ["Disabled"] = "Disabled",
+        ["ScrollKey"] = "{0}/{1} - Scroll",
+        ["SelectKey"] = "{0} - Select",
+        ["PageKey"] = "{0}/{1} - Page",
+        ["PrevKey"] = "{0} - Prev",
+        ["ExitKey"] = "{0} - Exit",
+        ["SelectResolution"] = "Select Resolution",
+        ["SelectMenuType"] = "Select Menu Type",
+        ["WarnDisabledItem"] = "{Grey}You {Red}can't {Grey}enter this option.",
+        ["OptionListEmpty"] = "{Grey}No available options in this menu",
+        ["CancelledVote"] = "{darkred}{0} {Grey}cancelled vote.",
+        ["Console"] = "Console",
+    };
 
     private static string SafeFormat(string text, object?[] args)
     {
